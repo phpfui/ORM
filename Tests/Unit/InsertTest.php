@@ -21,19 +21,32 @@ class InsertTest extends \PHPUnit\Framework\TestCase
 		$this->assertEquals('2000-01-02', $insertedTest->dateDefaultNotNull);
 		$this->assertGreaterThanOrEqual($timeStamp, $insertedTest->timestampDefaultCurrentNullable, 'timestampDefaultCurrentNullable is greater than ' . $timeStamp);
 		$this->assertGreaterThanOrEqual($timeStamp, $insertedTest->timestampDefaultCurrentNotNull, 'timestampDefaultCurrentNotNull is wrong');
+		$this->assertTrue($transaction->rollBack());
+		}
 
+	public function testBlankDateNullOnInsert() : void
+		{
+		$transaction = new \PHPFUI\ORM\Transaction();
+		$test = new \Tests\App\Record\DateRecord();
+		$test->dateDefaultNull = '';
+		$id = $test->insert();
+		$this->assertEquals(0, $id, '$id is not zero');
+		$insertedTest = new \Tests\App\Record\DateRecord($id);
+		$this->assertNull($insertedTest->dateDefaultNull, 'dateDefaultNull is not null after insert');
 		$this->assertTrue($transaction->rollBack());
 		}
 
 	public function testDateRequiredInsert() : void
 		{
+		$transaction = new \PHPFUI\ORM\Transaction();
 		$test = new \Tests\App\Record\DateRecord();
 		$id = $test->insert();
 		$this->assertEquals(0, $id, '$id is not zero');
 		$insertedTest = new \Tests\App\Record\DateRecord($id);
-		$this->assertNull($insertedTest->dateDefaultNull, 'dateDefaultNull is not after insert');
+		$this->assertNull($insertedTest->dateDefaultNull, 'dateDefaultNull is not null after insert');
 		$this->assertEquals('2000-01-02', $insertedTest->dateDefaultNullable, 'dateDefaultNullable has bad default value');
 		$this->assertEquals('2000-01-02', $insertedTest->dateDefaultNotNull, 'dateDefaultNotNull has bad default value');
+		$this->assertTrue($transaction->rollBack());
 		}
 
 	public function testInsertOrIgnore() : void

@@ -4,6 +4,25 @@ namespace Tests\Unit;
 
 class UpdateTest extends \PHPUnit\Framework\TestCase
 	{
+	public function testBlankDateNullOnUpdate() : void
+		{
+		$transaction = new \PHPFUI\ORM\Transaction();
+		$test = new \Tests\App\Record\DateRecord();
+		$test->dateDefaultNull = '';
+		$id = $test->insert();
+		$this->assertNull($test->dateDefaultNull, 'dateDefaultNull is not null after insert');
+		$this->assertEquals(0, $id, '$id is not zero');
+		$insertedTest = new \Tests\App\Record\DateRecord($id);
+		$this->assertNull($insertedTest->dateDefaultNull, 'dateDefaultNull is not null after read');
+		$insertedTest->dateDefaultNull = '';
+		$insertedTest->update();
+		$this->assertNull($insertedTest->dateDefaultNull, 'dateDefaultNull is not null after update');
+		$insertedTest2 = new \Tests\App\Record\DateRecord($id);
+		$this->assertNull($insertedTest2->dateDefaultNull, 'dateDefaultNull is not null after read 2');
+
+		$this->assertTrue($transaction->rollBack());
+		}
+
 	public function testRecordUpdate() : void
 		{
 		$transaction = new \PHPFUI\ORM\Transaction();
